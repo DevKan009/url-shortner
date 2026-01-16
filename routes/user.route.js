@@ -7,8 +7,9 @@ const router = express.Router();
 router.post('/signup',controllers.signup);
 router.post('/login', controllers.login);
 router.post('/shorten', ensureAuthenticated,controllers.shorten);
-router.get('/:shortcode', controllers.short);
 router.get('/urls', ensureAuthenticated, controllers.getAllurls );
+router.delete('/urls/:id', ensureAuthenticated, controllers.deleteUrl);
+router.get('/:shortcode', controllers.short);
 
 
 export default router;

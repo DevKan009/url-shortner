@@ -134,13 +134,37 @@ export const short = async function (req, res) {
 
 export const getAllurls = async function (req, res) {
     const { id } = req.user;
-    const urls= await db.select().from(urlTable).where(
+    const urls = await db.select().from(urlTable).where(
         eq(urlTable.userId, id)
     );
-    if(!( urls.length() >0 )){
-        return res.status(404).json({error: "NO URLs associated with this user "})
+    if (!(urls.length > 0)) {
+        return res.status(404).json({ error: "NO URLs associated with this user " })
     };
     return res.status(200).json({
-        url : urls,
+        url: urls,
     });
+};
+
+export const deleteUrl = async function (req, res) {
+    const { id } = req.user;
+    const codeheader = req.params.id;
+    console.log(codeheader);
+    const code = codeheader.slice(1);
+    const owns = db.select().from(urlTable).where(
+        and(
+            eq(urlTable.userId, id),
+            eq(urlTable.short, code)
+        )
+    );
+    if (!owns) {
+        return res.status(401).json({ error: "URl does not exist" });
+    };
+    await db.delete(urlTable).where(
+        and(
+            eq(urlTable.userId, id),
+            eq(urlTable.short, code)
+        )
+    );
+    return res.status(200).json({ status: "URL deleted successfully!"});
+
 };
